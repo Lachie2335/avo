@@ -4,7 +4,7 @@
 
 use super::{GpuMode, Hwc};
 
-pub fn graphics_bootconfig(mode: &GpuMode) -> Vec<(&'static str, &'static str)> {
+pub fn graphics_bootconfig(mode: &GpuMode, properties: &str) -> Vec<(&'static str, &'static str)> {
     match mode {
         // Guest SwiftShader on a virtio-gpu (KMS) display.
         GpuMode::TwoD => vec![
@@ -27,6 +27,10 @@ pub fn graphics_bootconfig(mode: &GpuMode) -> Vec<(&'static str, &'static str)> 
         // ro.opengles.version (VMMEngine.exposesES32) — and the layer
         // checks the image's ANGLE for itself before honouring it.
         GpuMode::Gfxstream { hwc, .. } => {
+            // Use the same decision as the daemon's advertised GLES version.
+            // No driver should resize an app's environ while its threads are running.
+            let es32 = properties.lines().any(|line| line.trim() == "debug.avo.gl.es32=1");
+            let features = if es32 { ANGLE_FEATURES_ES32 } else { ANGLE_FEATURES_ENABLED };
             let mut keys = vec![
                 ("androidboot.cpuvulkan.version", "0"),
                 ("androidboot.hardware.gralloc", "minigbm"),
@@ -42,7 +46,7 @@ pub fn graphics_bootconfig(mode: &GpuMode) -> Vec<(&'static str, &'static str)> 
                 ("androidboot.hardware.vulkan", "ranchu"),
                 ("androidboot.hardware.gltransport", "virtio-gpu-asg"),
                 ("androidboot.opengles.version", "196609"),
-                ("androidboot.hardware.angle_feature_overrides_enabled", ANGLE_FEATURES_ENABLED),
+                ("androidboot.hardware.angle_feature_overrides_enabled", features),
             ]);
             keys
         }
@@ -77,12 +81,12 @@ pub fn graphics_properties(mode: &GpuMode) -> &'static str {
 ///   (alpha 1.0f = 0x3f800000) unpacks to a vertex flip of (-1, 63/127): the rest of the
 ///   frame comes out mirrored left-right and squeezed into the middle half (Microsoft
 ///   Launcher, Skia/HWUI). MoltenVK 1.4.1 rewrote that state tracking.
-///
-/// This list is full, so exposeES32ForTesting (OpenGL ES 3.2, above) goes in
-/// through `ANGLE_FEATURE_OVERRIDES_ENABLED` instead, which has no length
-/// limit; the gfxstream sync layer writes that variable with this list's
-/// names in it (guest/gfxsync/src/vk_layer.c).
 const ANGLE_FEATURES_ENABLED: &str = "mapUnspecifiedColorSpaceToPassThrough:preferDrawClearOverVkCmdClearAttachments";
+
+// ANGLE's FeatureNameMatch accepts a trailing wildcard. This prefix matches
+// only preferDrawClearOverVkCmdClearAttachments in the supported images.
+// Keep all three features in the 91-byte Android property, before zygote starts.
+const ANGLE_FEATURES_ES32: &str = "mapUnspecifiedColorSpaceToPassThrough:preferDrawClearOverVkCmdClear*:exposeES32ForTesting";
 
 #[cfg(test)]
 mod tests {
@@ -95,7 +99,7 @@ mod tests {
 
     #[test]
     fn software_keeps_swiftshader() {
-        let keys = graphics_bootconfig(&GpuMode::TwoD);
+        let keys = graphics_bootconfig(&GpuMode::TwoD, "");
         assert_eq!(keys.len(), 8);
         assert_eq!(keys[0], ("androidboot.cpuvulkan.version", "4206592"));
         assert_eq!(value(&keys, "androidboot.hardware.vulkan"), Some("pastel"));
@@ -106,14 +110,14 @@ mod tests {
 
     #[test]
     fn gfxstream_picks_the_gpu_drivers() {
-        let client = graphics_bootconfig(&GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Client });
+        let client = graphics_bootconfig(&GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Client }, "");
         assert_eq!(value(&client, "androidboot.hardware.vulkan"), Some("ranchu"));
         assert_eq!(value(&client, "androidboot.hardware.egl"), Some("angle"));
         assert_eq!(value(&client, "androidboot.cpuvulkan.version"), Some("0"));
         assert_eq!(value(&client, "androidboot.hardware.gltransport"), Some("virtio-gpu-asg"));
         assert_eq!(value(&client, "androidboot.hardware.hwcomposer.mode"), Some("client"));
         assert_eq!(value(&client, "androidboot.opengles.version"), Some("196609"));
-        let host = graphics_bootconfig(&GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Host });
+        let host = graphics_bootconfig(&GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Host }, "");
         assert_eq!(value(&host, "androidboot.hardware.hwcomposer.mode"), None);
         assert_eq!(host.len() + 1, client.len());
     }
@@ -128,8 +132,26 @@ mod tests {
     }
 
     #[test]
+    fn es32_uses_only_the_boot_property() {
+        let gpu = GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Client };
+        let key = "androidboot.hardware.angle_feature_overrides_enabled";
+        let enabled = "debug.avo.gl.es32=1\nro.opengles.version=196610\n";
+        let keys = graphics_bootconfig(&gpu, enabled);
+        let features = value(&keys, key).unwrap();
+        assert!(features.len() < 92);
+        assert_eq!(features.split(':').count(), 3);
+        for name in ANGLE_FEATURES_ENABLED.split(':').chain(["exposeES32ForTesting"]) {
+            assert!(features.split(':').any(|f| f.strip_suffix('*').map_or(f == name, |prefix| name.starts_with(prefix))));
+        }
+        for other in ["", "debug.avo.gl.max=3.1", "debug.avo.gl.es32=0", "debug.avo.gl.es32=10"] {
+            assert_eq!(value(&graphics_bootconfig(&gpu, other), key), Some(ANGLE_FEATURES_ENABLED));
+        }
+        assert_eq!(value(&graphics_bootconfig(&GpuMode::TwoD, enabled), key), None);
+    }
+
+    #[test]
     fn gfxstream_overrides_angle_features() {
-        let keys = graphics_bootconfig(&GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Client });
+        let keys = graphics_bootconfig(&GpuMode::Gfxstream { dir: PathBuf::from("/e"), hwc: Hwc::Client }, "");
         let enabled = value(&keys, "androidboot.hardware.angle_feature_overrides_enabled").unwrap();
         // ANGLE splits the list at ':'; init copies it into a writable property (PROP_VALUE_MAX 92).
         assert_eq!(
@@ -139,7 +161,7 @@ mod tests {
         assert!(enabled.len() < 92, "{} bytes", enabled.len());
         assert_eq!(value(&keys, "androidboot.hardware.angle_feature_overrides_disabled"), None);
         // Software (guest SwiftShader) keeps ANGLE's defaults.
-        let software = graphics_bootconfig(&GpuMode::TwoD);
+        let software = graphics_bootconfig(&GpuMode::TwoD, "");
         assert!(software.iter().all(|(k, _)| !k.contains("angle_feature")));
     }
 }

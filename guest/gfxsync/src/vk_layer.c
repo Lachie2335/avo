@@ -54,11 +54,11 @@
 //   next bullet), so twenty-three work: advanced blend equations ANGLE
 //   emulates itself on Android through framebuffer fetch, which Apple GPUs
 //   do (raster order); tessellation, cube map arrays, sample shading,
-//   GPUShader5 and the rest are the hardware's. The layer turns on ANGLE's
+//   GPUShader5 and the rest are the hardware's. The bootconfig enables ANGLE's
 //   exposeES32ForTesting, which raises the cap without geometry shaders: an
 //   app gets an ES 3.2 context, and one that asks for them finds their
 //   limits at zero (the constructor at "ES 3.2" below). Only when the
-//   image's ANGLE has the feature does the layer turn it on — the daemon
+//   image's ANGLE has the feature should the engine turn it on — the daemon
 //   says so in debug.avo.gl.es32, and the layer settles it for itself by
 //   reading the image's renderer library; an ANGLE without it would ignore
 //   the name and Android would promise what it cannot make.
@@ -69,8 +69,8 @@
 //   nearest fixed one — GLES's own default (0,0,0,1) and the black and
 //   white corners are exact — so the driver never sees the custom one
 //   (below, "Border colours").
-// - Settings' "OpenGL ES version" (debug.avo.gl.max): below 3.2 the layer
-//   leaves ANGLE's exposeES32ForTesting out; at 3.0 and 2.0 it takes the
+// - Settings' "OpenGL ES version" (debug.avo.gl.max): below 3.2 the engine
+//   leaves ANGLE's exposeES32ForTesting out. At 3.0 and 2.0 the layer takes the
 //   requirements ANGLE checks away — ES 3.1's storage-buffer count, and
 //   for 2.0 ES 3.0's VK_EXT_provoking_vertex with, for the builds that
 //   offer ES 3.1 without it, their sample locations
@@ -140,9 +140,7 @@ static int gles_max(void) {
 // in debug.avo.gl.es32, and the layer settles it for itself by reading the
 // renderer's own library for the name — lists of builds have been wrong
 // before, and an ANGLE without the feature would ignore the name while
-// Android promised 3.2 contexts it cannot make. Read once, like the version
-// below.
-static bool the_image_exposes_es32;
+// Android promised 3.2 contexts it cannot make.
 
 // Whether `name` appears in the first `size` bytes of `bytes`.
 static bool bytes_hold(const char* bytes, size_t size, const char* name, size_t length) {
@@ -195,75 +193,15 @@ static const char* angle_library(void) {
     return access(real, R_OK) == 0 ? real : "/system/lib64/libGLESv2_angle.so";
 }
 
-static void read_image_exposes_es32(void) {
+// Keep the existing capability check so the daemon can lower the next
+// boot's cap on an unsupported image. ANGLE gets its overrides from init.
+// Never mutate the process environment from a dynamically loaded driver.
+__attribute__((constructor)) static void check_angle_capability(void) {
     char value[PROP_VALUE_MAX];
     __system_property_get("debug.avo.gl.es32", value);
-    the_image_exposes_es32 = strcmp(value, "1") == 0 && angle_knows_the_feature(angle_library());
-    if (strcmp(value, "1") == 0 && !the_image_exposes_es32) {
+    if (gles_max() >= 32 && strcmp(value, "1") == 0 && !angle_knows_the_feature(angle_library())) {
         LOG("the daemon named OpenGL ES 3.2, but this image's ANGLE has not the feature; contexts stay at their own cap");
     }
-}
-
-static bool image_exposes_es32(void) {
-    static pthread_once_t once = PTHREAD_ONCE_INIT;
-    pthread_once(&once, read_image_exposes_es32);
-    return the_image_exposes_es32;
-}
-
-// ANGLE reads its feature overrides from ANGLE_FEATURE_OVERRIDES_ENABLED or
-// debug.angle.feature_overrides_enabled, and takes the variable alone when
-// both are there. The property is full (91 bytes, the two overrides Avo's
-// bootconfig sets; engine/hvf/vmm/src/virtio/gpu/guest.rs) and the variable
-// has no such limit, so the layer writes the variable. The instance that
-// loads this library is made before ANGLE reads either — its renderer comes
-// with the physical device, after the driver is in — and whatever the
-// property, or a developer's own variable, named rides along.
-#define AVO_FEATURES_ENV "ANGLE_FEATURE_OVERRIDES_ENABLED"
-#define AVO_FEATURES_PROPERTY "debug.angle.feature_overrides_enabled"
-#define AVO_ES32_FEATURE "exposeES32ForTesting"
-
-// Whether `name` is one of the ':'-separated names in `list`.
-static bool feature_named(const char* list, const char* name) {
-    size_t length = strlen(name);
-    while (list && *list) {
-        const char* separator = strchr(list, ':');
-        size_t item = separator ? (size_t)(separator - list) : strlen(list);
-        if (item == length && memcmp(list, name, length) == 0) return true;
-        list = separator ? separator + 1 : NULL;
-    }
-    return false;
-}
-
-__attribute__((constructor)) static void expose_es_3_2(void) {
-    char property[PROP_VALUE_MAX];
-    __system_property_get(AVO_FEATURES_PROPERTY, property);
-    // Settings' "OpenGL ES version" below 3.2 keeps ANGLE's cap where it is,
-    // and so does an image whose ANGLE has not the feature.
-    char merged[512] = "";
-    if (gles_max() >= 32 && image_exposes_es32()) strcat(merged, AVO_ES32_FEATURE);
-    const char* lists[] = {getenv(AVO_FEATURES_ENV), property};
-    for (size_t i = 0; i < sizeof lists / sizeof *lists; i++) {
-        for (const char* list = lists[i]; list && *list;) {
-            const char* separator = strchr(list, ':');
-            size_t length = separator ? (size_t)(separator - list) : strlen(list);
-            if (length >= sizeof merged - strlen(merged) - 1) break;  // no room for more
-            if (length) {
-                char name[64];
-                if (length < sizeof name) {
-                    memcpy(name, list, length);
-                    name[length] = '\0';
-                    if (!feature_named(merged, name)) {
-                        if (merged[0]) strcat(merged, ":");
-                        strcat(merged, name);
-                    }
-                }
-            }
-            list = separator ? separator + 1 : NULL;
-        }
-    }
-    if (!merged[0]) return;
-    setenv(AVO_FEATURES_ENV, merged, 1);
-    LOG("OpenGL ES %d.%d: ANGLE's feature overrides are '%s'", gles_max() / 10, gles_max() % 10, merged);
 }
 
 // The loader's link structures (Android's vulkan/vk_layer_interface.h).

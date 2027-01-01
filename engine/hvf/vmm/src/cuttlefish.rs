@@ -213,7 +213,7 @@ fn composite_disk(options: &Options) -> Result<CompositeDisk, String> {
     CompositeDisk::new(&specs, "avo-os-composite").map_err(|e| e.to_string())
 }
 
-fn bootconfig(options: &Options, vendor: &str) -> Result<String, String> {
+fn bootconfig(options: &Options, vendor: &str, properties: &str) -> Result<String, String> {
     let (vbmeta_size, vbmeta_digest) = android::vbmeta_digest(&options.disks.join("vbmeta.img"), |name| {
         let path = options.images.join(format!("{name}.img"));
         path.exists().then_some(path)
@@ -258,7 +258,7 @@ fn bootconfig(options: &Options, vendor: &str) -> Result<String, String> {
     set("androidboot.audio.tinyalsa.ignore_output", "false");
     set("androidboot.audio.tinyalsa.simulate_input", "false");
     // Graphics: guest SwiftShader, or gfxstream on the Mac's GPU (virtio/gpu/guest.rs).
-    for (key, value) in crate::virtio::gpu::guest::graphics_bootconfig(&options.gpu) {
+    for (key, value) in crate::virtio::gpu::guest::graphics_bootconfig(&options.gpu, properties) {
         set(key, value);
     }
     // Security HALs run in the guest: no host secure_env on macOS yet.
@@ -782,8 +782,6 @@ fn boot(options: &Options, renderer: Option<&RenderHost>, bluetooth: Option<&Arc
     let image_init_boot = options.images.join("init_boot.img");
     let init_boot = options.init_boot.as_deref().or(Some(image_init_boot.as_path()).filter(|p| p.exists()));
     let images = android::load(&options.images.join("boot.img"), init_boot, &options.images.join("vendor_boot.img"))?;
-    let bootconfig = bootconfig(options, &images.vendor_bootconfig)?;
-    std::fs::write(options.instance.join("bootconfig.txt"), &bootconfig).map_err(|e| e.to_string())?;
     let mut initrd = images.ramdisk;
     // GPU mode's properties first: the device profile's replace them.
     let mut properties = crate::virtio::gpu::guest::graphics_properties(&options.gpu).to_string();
@@ -791,6 +789,8 @@ fn boot(options: &Options, renderer: Option<&RenderHost>, bluetooth: Option<&Arc
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         properties.push_str(&text);
     }
+    let bootconfig = bootconfig(options, &images.vendor_bootconfig, &properties)?;
+    std::fs::write(options.instance.join("bootconfig.txt"), &bootconfig).map_err(|e| e.to_string())?;
     android::prepend_property_overrides(&mut initrd, &properties);
     android::append_bootconfig(&mut initrd, &bootconfig);
     // earlycon on the PL011 until virtio_console loads, then hvc0: the PL011

@@ -1,14 +1,12 @@
 // Tests the gfxstream sync layer's ES 3.2 pieces on the Mac, under the
 // sanitizers: the GLES version selector (debug.avo.gl.max), the ANGLE
-// feature-override merge the constructor performs, the custom border
+// read-only constructor, the custom border
 // colour the layer takes to Metal's six, and the read that settles
 // whether the image's ANGLE knows exposeES32ForTesting. The blocks are
 // extracted verbatim from src/vk_layer.c by run.sh, so what is tested is
 // what ships.
 //
-// Properties and the environment arrive through stubs: the two the layer
-// reads (HARNESS_GL_MAX, HARNESS_OVERRIDES) map to debug.avo.gl.max and
-// debug.angle.feature_overrides_enabled.
+// Simulate Android's GLES settings before the driver's constructor runs.
 #include <assert.h>
 #include <pthread.h>
 #include <stdbool.h>
@@ -16,23 +14,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <vulkan/vulkan.h>
 
 #define PROP_VALUE_MAX 92
 #define LOG(...) ((void)0)
 
-// Two properties, each answered from an environment variable: the
-// constructor runs before main, but the environment is there before any of
-// it (that is exactly the layer's own situation: init put the property
-// there long before the library loads).
 int __system_property_get(const char* name, char* value) {
-    const char* source = strcmp(name, "debug.avo.gl.max") == 0 ? "HARNESS_GL_MAX" : "HARNESS_OVERRIDES";
+    const char* source = strcmp(name, "debug.avo.gl.max") == 0 ? "HARNESS_GL_MAX" : "HARNESS_ES32";
     const char* read = getenv(source);
     if (!read) read = "";
     snprintf(value, PROP_VALUE_MAX, "%s", read);
     return (int)strlen(read);
 }
 
+// An environment write during driver load is unsafe even when it repeats
+// an existing value. Reject any such call from the extracted driver code.
+#pragma GCC poison setenv putenv unsetenv clearenv
 #include "es32_blocks.inc"
 
 static int checks = 0;
@@ -46,24 +44,13 @@ static int checks = 0;
     } while (0)
 
 int main(void) {
-    // The constructor has run by now, before main, with whatever the
-    // environment said — that is what the layer would do.
-    const char* merged = getenv(AVO_FEATURES_ENV);
-    printf("overrides -> %s\n", merged ? merged : "(env unset)");
-    if (getenv("HARNESS_EXPECT")) CHECK("the constructor's merge", merged && strcmp(merged, getenv("HARNESS_EXPECT")) == 0);
+    const char* expected = getenv("HARNESS_EXPECT");
+    const char* actual = getenv("ANGLE_FEATURE_OVERRIDES_ENABLED");
+    CHECK("process overrides preserved", expected ? actual && !strcmp(expected, actual) : !actual);
 
-    // read_gles_max: every value it understands, and the default.
-    const struct { const char* value; int parsed; } versions[] = {
-        {"", 32}, {"2.0", 20}, {"3.0", 30}, {"3.1", 31}, {"3.2", 32}, {"4.0", 32}, {"junk", 32},
-    };
-    for (size_t i = 0; i < sizeof versions / sizeof *versions; i++) {
-        char* saved = strdup(getenv("HARNESS_GL_MAX") ? getenv("HARNESS_GL_MAX") : "");
-        setenv("HARNESS_GL_MAX", versions[i].value, 1);
-        read_gles_max();
-        CHECK(versions[i].value, the_gles_max == versions[i].parsed);
-        setenv("HARNESS_GL_MAX", saved, 1);
-        free(saved);
-    }
+    // The constructor has already run. Exercise the parser without changing environ.
+    const char* expectedMax = getenv("HARNESS_EXPECT_MAX");
+    CHECK("version", expectedMax && gles_max() == atoi(expectedMax));
 
     // The border-colour corners stay exact; anything else is rounded.
     bool rounded = true;

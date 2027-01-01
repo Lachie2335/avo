@@ -239,12 +239,13 @@ GLES 3.2 and Vulkan 1.3.
   bound where ANGLE keeps its push constants, so whatever an app drew after a
   `glClear` in the middle of a frame came out mirrored left-right and squeezed
   into the middle half (Microsoft Launcher); ANGLE now clears with its own draw.
-  A third, `exposeES32ForTesting` (OpenGL ES 3.2), goes in through
-  `ANGLE_FEATURE_OVERRIDES_ENABLED`, which the gfxstream sync layer writes in
-  every process as it loads, with the property's names: the property is full
-  at 91 bytes. Settings › Graphics' "OpenGL ES" below 3.2 leaves it out and
-  takes the requirements ANGLE checks away (the sync layer again), so a
-  start caps contexts at 2.0, 3.0 or 3.1 (`VMConfig.glesVersion`).
+  When the daemon requests OpenGL ES 3.2, bootconfig includes
+  `exposeES32ForTesting` in the same property. ANGLE accepts a trailing
+  wildcard, so `preferDrawClearOverVkCmdClear*` keeps all three names within
+  Android's 91-byte limit. This avoids resizing a live process's environment
+  while other threads may be reading it. Explicit app environment overrides
+  retain ANGLE's usual precedence. Lower OpenGL ES settings omit the third
+  feature and the layer limits capabilities to match `VMConfig.glesVersion`.
 - **Guest Vulkan layer** (`guest/gfxsync`, `GuestGfxstreamSync`): HostAgent
   installs `VK_LAYER_AVO_gfxstream_sync` in `/data/local/debug/vulkan` and
   names it in `debug.vulkan.layer.9` (from the boot after the first install),
@@ -263,10 +264,10 @@ GLES 3.2 and Vulkan 1.3.
   feature structure and the pipelines' provoking-vertex state out again
   before the driver sees them, so `flat` varyings come from a primitive's
   first vertex instead of its last. Apps' own Vulkan instances see it too:
-  avo-vmm's layer (below) offers it to every instance. The layer also turns
-  on ANGLE's `exposeES32ForTesting` as it loads (the constructor in its
-  source): OpenGL ES 3.2, which ANGLE otherwise caps at 3.1, for ANGLE asks
-  after twenty-four extensions and one is missing — geometry shaders, and
+  avo-vmm's layer (below) offers it to every instance. The layer checks
+  whether ANGLE recognizes the ES 3.2 override at load time. Without the
+  override ANGLE caps GLES at 3.1. Of the twenty-four extensions it checks
+  for, one is missing — geometry shaders, and
   that one twice over: Metal has no stage to run one on, and ANGLE offers
   the extension only over native `VK_EXT_transform_feedback` (its own
   emulation of GLES transform feedback, which is what runs here — MoltenVK

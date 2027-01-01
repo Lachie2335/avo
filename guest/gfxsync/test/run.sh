@@ -2,7 +2,7 @@
 # Tests the layer on the Mac: src/frag_outputs.c against the MoltenVK the
 # Android emulator ships (what gfxstream runs guest Vulkan on), for each
 # shader in shaders/, and the ES 3.2 pieces of src/vk_layer.c (the version
-# selector, the feature-override merge, the border colours, the ANGLE
+# selector, the read-only constructor, the border colours, the ANGLE
 # capability read) under the sanitizers, with the blocks extracted from the
 # source itself. For each shader in shaders/:
 # - "unsplit fails": as it is, the shader makes no pipeline with one colour
@@ -85,9 +85,11 @@ fi
 # The extraction brings the layer's own statics the harness does not call.
 clang -std=c11 -g -fsanitize=address,undefined -Wall -Wextra -Wno-unused-function -Werror \
     -idirafter "$SYSROOT/usr/include" -I"$OUT" -o "$OUT/es32_test" "$HERE/es32_test.c"
-HARNESS_SCRATCH="$OUT" HARNESS_GL_MAX="3.1" \
-HARNESS_OVERRIDES="mapUnspecifiedColorSpaceToPassThrough:preferDrawClearOverVkCmdClearAttachments" \
-    "$OUT/es32_test" || failures=$((failures + 1))
+for pair in ":32" "2.0:20" "3.0:30" "3.1:31" "3.2:32" "4.0:32" "junk:32"; do
+    export HARNESS_SCRATCH="$OUT" HARNESS_GL_MAX="${pair%:*}" HARNESS_EXPECT_MAX="${pair#*:}" HARNESS_ES32=1
+    env -u ANGLE_FEATURE_OVERRIDES_ENABLED -u HARNESS_EXPECT "$OUT/es32_test" || failures=$((failures + 1))
+    ANGLE_FEATURE_OVERRIDES_ENABLED=custom HARNESS_EXPECT=custom "$OUT/es32_test" || failures=$((failures + 1))
+done
 
 if [ "$failures" -gt 0 ]; then
     echo "$failures failed"
