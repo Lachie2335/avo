@@ -72,6 +72,19 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
     private var vsockPath: String?
     private var agent: HostAgent?
     private var control: EngineControl?
+    private var remoteConnected = false
+    private var macSpeaker = true
+
+    func remoteAudio(active: Bool, speaker: Bool, microphone: Bool) async {
+        let control = lock.withLock {
+            remoteConnected = active
+            macSpeaker = speaker
+            return self.control
+        }
+        try? await control?.send(speaker ? "speaker on" : "speaker off")
+        try? await control?.send(!active && microphone ? "microphone on" : "microphone off")
+    }
+
     private var tasks: [Task<Void, Never>] = []
     /// The cameras the Mac feeds (CameraFeed), when Android has them.
     private var cameras: CameraFeed?
@@ -325,6 +338,15 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
         process.arguments = Self.arguments(images: launch.image.directory, launch: launch, gpu: plan, bluetooth: bluetooth,
                                            initBoot: initBoot)
         process.environment = Self.environment(for: launch.image)
+        let remote = lock.withLock { (remoteConnected, macSpeaker) }
+        if launch.config.phoneMode && remote.0 {
+            if launch.config.microphoneEnabled { process.arguments?.append("--no-microphone") }
+            if !remote.1 {
+                var environment = process.environment ?? ProcessInfo.processInfo.environment
+                environment["AVO_REMOTE_SILENT"] = "1"
+                process.environment = environment
+            }
+        }
         let monitor = plan.isGPU ? GPUBootMonitor() : nil
         lock.withLock { self.gpuMonitor = monitor }
         let log = launch.paths.logs.appending(path: "avo-vmm.log")
@@ -852,7 +874,7 @@ extension VMMEngine: DeviceSettingsEngine {
     public func applyDeviceSettings(_ config: VMConfig) async {
         let (control, agent, cameras) = lock.withLock { (self.control, self.agent, self.cameras) }
         cameras?.use(config.cameraSources)
-        try? await control?.send(config.microphoneEnabled ? "microphone on" : "microphone off")
+        try? await control?.send(config.microphoneEnabled && !lock.withLock({ remoteConnected }) ? "microphone on" : "microphone off")
         try? await control?.send(config.networkSpeed.engineCommand)
         try? await control?.send(config.cellularCommand)
         await agent?.applyDeviceSettings(wifi: config.wifiEnabled, shareMacBluetooth: config.shareMacBluetooth,

@@ -3014,7 +3014,8 @@ actor HostAgent: DisplayResizing {
         switch record {
         case .touch(let event):
             guard let display = displays[event.displayID] else { return }
-            var down = touches[event.displayID] ?? [:]
+            // Primary display move records are complete snapshots merged from both devices.
+            var down = phoneMode && event.displayID == 0 && event.action == .move ? [:] : touches[event.displayID] ?? [:]
             switch event.action {
             case .up, .cancel:
                 down.removeAll()

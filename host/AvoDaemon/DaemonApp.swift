@@ -203,6 +203,12 @@ final class DaemonAppDelegate: NSObject, NSApplicationDelegate {
             }
             // Only the daemon receives display 0. As with widgets, the Mac
             // window outlives the Control Panel. Serialize input and visibility.
+            let remote = RemoteHost(core: core)
+            let settings = RemoteSettingsWindow(remote)
+            remote.start()
+            Task {
+                for await _ in await core.remoteSettingsRequests { settings.show() }
+            }
             let phone = PhoneWindow()
             Task {
                 for await request in await core.phoneWindowRequests {
@@ -224,13 +230,13 @@ final class DaemonAppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 for await delivery in vmm.frames {
                     switch delivery {
-                    case let .surfaces(0, surfaces): phone.setSurfaces(surfaces)
-                    case let .present(0, index, sequence): phone.present(index: index, sequence: sequence)
+                    case let .surfaces(0, surfaces): phone.setSurfaces(surfaces); remote.setSurfaces(surfaces)
+                    case let .present(0, index, sequence): phone.present(index: index, sequence: sequence); remote.present(index)
                     case let .surfaces(id, surfaces): await core.engineSetSurfaces(id, surfaces: SurfaceList(surfaces))
                     case let .present(id, index, sequence): await core.enginePresent(id, surfaceIndex: index, sequence: sequence)
                     case .firstFrame: break
                     case .microphone: Self.askForMicrophone(logger: logger)
-                    case let .audioTap(location): await core.engineAudioTap(location)
+                    case let .audioTap(location): remote.setAudio(location); await core.engineAudioTap(location)
                     }
                 }
             }

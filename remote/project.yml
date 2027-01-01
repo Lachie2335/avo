@@ -1,0 +1,64 @@
+name: AvoRemote
+options:
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  RemoteKit:
+    path: RemoteKit
+  avo_kit:
+    path: ../vendor/avo_kit
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 3
+    MARKETING_VERSION: "1.0"
+    SUPPORTS_MACCATALYST: NO
+targets:
+  AvoRemote:
+    type: application
+    platform: iOS
+    sources: [AvoRemote]
+    dependencies:
+      - package: RemoteKit
+      - package: avo_kit
+        product: AvoInput
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lachie2335.AvoRemote
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: AvoRemote/Info.plist
+      properties:
+        CFBundleDisplayName: Avo Remote
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocalNetworkUsageDescription: Connect to your paired Mac and control Android over home Wi-Fi.
+        NSBonjourServices: ["_avoremote._tcp"]
+        NSCameraUsageDescription: Scan the one-time pairing code shown by Avo on your Mac.
+        NSPhotoLibraryAddUsageDescription: Save Android screenshots to Photos.
+  AvoRemoteTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AvoRemoteTests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lachie2335.AvoRemoteTests
+    dependencies:
+      - target: AvoRemote
+schemes:
+  AvoRemote:
+    build:
+      targets:
+        AvoRemote: all
+        AvoRemoteTests: [test]
+    test:
+      targets: [AvoRemoteTests]

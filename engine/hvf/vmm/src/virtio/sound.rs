@@ -190,9 +190,13 @@ struct Stream {
     stats: Stats,
 }
 
+/// Silence only the local output. The callback must still feed the Android audio tap.
+pub static SPEAKER: AtomicBool = AtomicBool::new(true);
+
 /// A running stream: an AudioQueue (once it is open), or a clock when Core
 /// Audio has no device.
 struct Audio {
+    speaker: Option<bool>,
     id: u64,
     queue: Option<QueueRef>,
     idle: Vec<BufferRef>,
@@ -211,7 +215,7 @@ impl Audio {
     }
 
     fn new(id: u64, tag: Option<Arc<Tag>>) -> Audio {
-        Audio { id, queue: None, idle: Vec::new(), total: 0, heard: Instant::now(), _tag: tag }
+        Audio { id, speaker: None, queue: None, idle: Vec::new(), total: 0, heard: Instant::now(), _tag: tag }
     }
 }
 
@@ -644,6 +648,12 @@ fn play_period(active: &mut Active, stream: &mut Stream, id: u64, params: Params
     let mut queued = false;
     if let Some(audio) = stream.audio.as_mut().filter(|audio| audio.id == id) {
         if let (Some(queue), false) = (audio.queue, pcm.is_empty()) {
+            let enabled = SPEAKER.load(Ordering::Acquire);
+            if audio.speaker != Some(enabled) {
+                let volume = if enabled && !muted() { 1.0 } else { 0.0 };
+                unsafe { AudioQueueSetParameter(queue.0, QUEUE_VOLUME, volume) };
+                audio.speaker = Some(enabled);
+            }
             if audio.queued() < params.max_queued_periods() {
                 let dry = audio.queued() == 0;
                 if let Some(buffer) = audio.idle.pop() {
@@ -855,7 +865,7 @@ fn open_while_current<T>(state: &Weak<Mutex<State>>, id: u64, interval: Duration
 fn start_queue(params: &Params, tag: &Arc<Tag>) -> Result<(QueueRef, Vec<BufferRef>), i32> {
     let began = Instant::now();
     let opened = open_queue(PLAYBACK, params, tag).and_then(|(queue, mut buffers)| {
-        if muted() {
+        if muted() || !SPEAKER.load(Ordering::Acquire) {
             unsafe { AudioQueueSetParameter(queue.0, QUEUE_VOLUME, 0.0) };
         }
         for _ in 0..params.lead_in_periods() {

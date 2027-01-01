@@ -2,7 +2,8 @@
 
 How the [specification](spec.md) is implemented, and the decisions the spec
 left open. Protocol details are in [protocol.md](protocol.md), the VM engine in
-[engine.md](engine.md).
+[engine.md](engine.md). The optional [Avo Remote client](../remote/docs/ARCHITECTURE.md)
+connects to the daemon over the local network and shares Phone Mode display 0.
 
 ## Processes on the Mac
 

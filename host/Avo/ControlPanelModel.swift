@@ -827,6 +827,8 @@ final class ControlPanelModel {
         perform(action)
     }
 
+    func showRemoteSettings() { perform { try await $0.showRemoteSettings() } }
+
     private func perform(_ action: @escaping @Sendable (DaemonClient) async throws -> Void) {
         Task {
             do {

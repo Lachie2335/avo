@@ -42,6 +42,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-protobuf.git", from: "1.39.0"),
         .package(path: avoKitPath),
+        .package(path: "../../remote/RemoteKit"),
     ],
     targets: [
         // Shared models, configuration, paths, identifiers and XPC interfaces.
@@ -78,7 +79,7 @@ let package = Package(
         // Runtime Daemon logic: VM lifecycle, app registry, install pipeline.
         .target(
             name: "AvoDaemonCore",
-            dependencies: ["AvoKit", "AvoIO", "AvoProtocol", "AvoPackages", "AvoADB", "AvoShimKit"]
+            dependencies: ["AvoKit", "AvoIO", "AvoProtocol", "AvoPackages", "AvoADB", "AvoShimKit", "RemoteKit"]
         ),
 
         // Fakes shared by the test targets: adbd, Bridge Agent, engine.

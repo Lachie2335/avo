@@ -52,6 +52,15 @@ still loaded after quitting, unload it with
 `launchctl bootout gui/$(id -u)/com.avodroid.daemon.agent` before opening
 the other build. Never run two VMs on one data disk.
 
+## Avo Remote for iPhone
+
+The optional [native iPhone app](remote/README.md) connects over home Wi-Fi.
+Enable Phone Mode, then choose **Remote Access… → Pair iPhone** under
+**Settings › General › Android windows**. Scan the QR code in Avo Remote
+and match the number on both devices. The paired iPhone can start Android,
+control the same screen as the Mac, install APKs and use the Android shell.
+Remote access is off until you pair. Use **Revoke Access** to disable it.
+
 ## Separate app windows (default)
 
 Avo runs a small Android system in the background and shows every Android

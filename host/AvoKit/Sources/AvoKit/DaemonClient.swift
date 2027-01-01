@@ -468,6 +468,10 @@ public final class DaemonClient: @unchecked Sendable {
         return try AvoXPC.decode([String?].self, from: data)
     }
 
+    public func showRemoteSettings() async throws {
+        try await voidCall { $0.showRemoteSettings(reply: $1) }
+    }
+
     public func launchOnPhone(_ package: String, notificationKey: String = "") async throws {
         try await voidCall { $0.launchOnPhone(package, notificationKey: notificationKey, reply: $1) }
     }

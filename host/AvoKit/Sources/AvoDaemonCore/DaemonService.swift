@@ -538,6 +538,10 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
 
     // MARK: Displays
 
+    func showRemoteSettings(reply: @escaping @Sendable (NSError?) -> Void) {
+        run(reply) { [self] in try await core.showRemoteSettings(client: id) }
+    }
+
     func launchOnPhone(_ package: String, notificationKey: String, reply: @escaping @Sendable (NSError?) -> Void) {
         run(reply) { [self] in try await core.launchOnPhone(package, notificationKey: notificationKey, client: id) }
     }

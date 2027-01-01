@@ -450,6 +450,11 @@ impl Controls {
             Some("mouse") => self.mouse(parse_mouse(&words[1..])?),
             Some("network") => crate::link::LINK.set(crate::link::Conditions::parse(&words[1..])?),
             Some("cellular") => crate::modem::CELLULAR.set(crate::modem::Service::parse(&words[1..])?),
+            Some("speaker") => crate::virtio::sound::SPEAKER.store(match words.get(1).copied() {
+                Some("on") => true,
+                Some("off") => false,
+                _ => return Err("speaker on|off".into()),
+            }, std::sync::atomic::Ordering::Release),
             Some("microphone") => crate::virtio::sound::MICROPHONE.set(match words.get(1).copied() {
                 Some("on") => true,
                 Some("off") => false,

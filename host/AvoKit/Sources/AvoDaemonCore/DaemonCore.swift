@@ -131,6 +131,16 @@ public actor DaemonCore {
     // No external client, including an app launched there, owns this ID.
     private let phoneRequests = AsyncStream.makeStream(of: Bool.self, bufferingPolicy: .bufferingNewest(1))
     public var phoneWindowRequests: AsyncStream<Bool> { phoneRequests.stream }
+    private let remoteSettings = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+    public var remoteSettingsRequests: AsyncStream<Void> { remoteSettings.stream }
+    public func showRemoteSettings(client: ClientID) throws {
+        try requireControlPanel(client)
+        remoteSettings.continuation.yield(())
+    }
+    private var remoteActive = false
+    private var keepPhoneRunning = false
+    private var remoteBoot = false
+    private var phoneInputs = PhoneInputs()
     private var phoneOpen = false
     private var phoneVisible = false
     /// Where the engine keeps what Android plays, for App Shims' screen recordings.
@@ -907,7 +917,12 @@ public actor DaemonCore {
             reboots.ready()
             switch startSync.work(for: status) {
             case .start:
-                if status.phoneMode == true { phoneRequests.continuation.yield(true) }
+                if status.phoneMode == true {
+                    if !remoteBoot { phoneRequests.continuation.yield(true) }
+                    remoteBoot = false
+                    if remoteActive { keepPhoneRunning = true }
+                    await applyPhoneVisibility()
+                }
                 startWork?.cancel()
                 startWork = Task { await catchUpWithStart() }
             case .apps:
@@ -926,6 +941,8 @@ public actor DaemonCore {
             startWork = nil
         case .stopped, .failed, .notInstalled:
             phoneRequests.continuation.yield(false)
+            keepPhoneRunning = false
+            phoneInputs = PhoneInputs()
             phoneOpen = false
             phoneVisible = false
             startSync = StartSync()
@@ -1879,7 +1896,8 @@ public actor DaemonCore {
         phoneVisible = visible
         if phoneOpen != open {
             phoneOpen = open
-            await vm.setOpenDisplays(open ? 1 : 0)
+            if !open { await releasePhoneInput(remote: false) }
+            await vm.setOpenDisplays(open || remoteActive ? 1 : 0)
         }
         if status.state == .running { await applyPhoneVisibility() }
     }
@@ -1887,13 +1905,63 @@ public actor DaemonCore {
     private func applyPhoneVisibility() async {
         var request = Avo_V1_SetDisplayVisibility()
         request.displayID = 0
-        request.visible = phoneVisible
+        request.visible = phoneVisible || remoteActive
         _ = try? await vm.controlSession().request(.setDisplayVisibility(request))
     }
 
     public func sendPhoneInput(_ record: Data) async {
         guard phoneOpen, await vm.status.phoneMode == true else { return }
-        await forwardInput(record, owned: [0])
+        await routePhoneInput(record, remote: false)
+    }
+
+    public func setRemoteActive(_ active: Bool, speaker: Bool) async {
+        remoteActive = active
+        if !active { await releasePhoneInput(remote: true) }
+        let status = await vm.status
+        guard status.phoneMode ?? config.phoneMode else { return }
+        await (deps.engine as? VMMEngine)?.remoteAudio(active: active, speaker: speaker, microphone: config.microphoneEnabled)
+        guard status.phoneMode == true else { return }
+        if active { keepPhoneRunning = true }
+        await vm.setOpenDisplays(phoneOpen || active ? 1 : 0)
+        if status.state == .running { await applyPhoneVisibility() }
+    }
+
+    public func startRemotePhone(restart: Bool = false) async throws {
+        guard remoteActive, config.phoneMode else { throw AvoError.vmNotRunning }
+        remoteBoot = true
+        do {
+            if restart { try await restartVMFromMenuBar() } else { try await ensureRunning() }
+        } catch {
+            remoteBoot = false
+            throw error
+        }
+        if await vm.status.phoneMode == true { keepPhoneRunning = true }
+    }
+
+    public func sendRemoteInput(_ data: Data) async {
+        guard remoteActive, await vm.status.phoneMode == true else { return }
+        await routePhoneInput(data, remote: true)
+    }
+
+    private func routePhoneInput(_ data: Data, remote: Bool) async {
+        guard let bytes = phoneInputs.route(data, remote: remote) else { return }
+        await forwardInput(bytes, owned: [0])
+    }
+
+    private func releasePhoneInput(remote: Bool) async {
+        if let bytes = phoneInputs.release(remote: remote) { await forwardInput(bytes, owned: [0]) }
+    }
+
+    public func installRemote(_ url: URL, id: UUID, sdk: Int, progress: @escaping InstallPipeline.Report) async throws -> String {
+        guard remoteActive, await vm.status.phoneMode == true else { throw AvoError.vmNotRunning }
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        let descriptor = OwnedDescriptor(dup(file.fileDescriptor))
+        autoPause.installs += 1
+        defer { autoPause.installs -= 1 }
+        let adb = try await vm.adbConnection()
+        return try await InstallPipeline().run(InstallRequest(id: id, path: url.path), file: descriptor,
+            guestSDK: sdk, journal: installJournal, ensureRunning: {}, adb: { adb }, report: progress)
     }
 
     public func openDisplay(_ request: OpenDisplayRequest, client: ClientID) async throws -> UInt32 {
@@ -2652,7 +2720,7 @@ extension DaemonCore {
         if engine?.playing == true { busy.insert(.sound) }
         if engine?.recording == true { busy.insert(.recording) }
         let panels = clients.values.filter { $0.role == .controlPanel }.count
-        return (displays.count + panels + (phoneOpen ? 1 : 0), busy, engine)
+        return (displays.count + panels + (phoneOpen || keepPhoneRunning || remoteActive && config.phoneMode ? 1 : 0), busy, engine)
     }
 
     /// The menu bar's panel: what runs, what was used last, and the engine.

@@ -295,6 +295,9 @@ fn raise_file_limit() {
 }
 
 fn main() -> ExitCode {
+    if std::env::var_os("AVO_REMOTE_SILENT").is_some() {
+        virtio::sound::SPEAKER.store(false, std::sync::atomic::Ordering::Release);
+    }
     // A panic on any thread ends the process with a status of its own
     // (101; 75 on the renderer's threads), not SIGABRT.
     cuttlefish::exit_on_panic();

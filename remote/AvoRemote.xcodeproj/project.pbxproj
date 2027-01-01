@@ -1,0 +1,521 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07371E7E53B5EBCA2850A759 /* Tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8D5FE2918E207BE62C3210 /* Tools.swift */; };
+		1CC53FD86F962AEBC6C70B5D /* RemoteKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4D387B2DC62CC400243D562C /* RemoteKit */; };
+		26D242691D2793935453E678 /* AvoRemoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A9B6C59468E477A10DDA13 /* AvoRemoteApp.swift */; };
+		368F2F84722C2D614CBA302D /* AvoInput in Frameworks */ = {isa = PBXBuildFile; productRef = 05A729BF11E083185E41FD26 /* AvoInput */; };
+		71E1E8612383513918BDA946 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F447BB44B5FEAF042E45912 /* Screen.swift */; };
+		91D1182F0EB9C9E7C609B53D /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 236EC451ACD0C3FAD6A5942E /* Session.swift */; };
+		9D82F5234DE80BBC7F158355 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BA3B9BA1F6F412E553451F /* Scanner.swift */; };
+		A497D6FE467CFAA80FB0B278 /* SessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB935FB68F2E51BED8FCA375 /* SessionTests.swift */; };
+		ADB7F81BD4E82DD84BC48E3A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CA986F9B023E531A6CC95F34 /* Assets.xcassets */; };
+		CD670FF0EB806CC2A6A2C64D /* PhoneSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E09629F40DAE9BB06330673 /* PhoneSound.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		64A7813897E960392315E94F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6A6C3B50B84EB56BE6878BCD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5409E0F92EC0CAE8DBD415DA;
+			remoteInfo = AvoRemote;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1CC21BF71583E35C69E569AA /* AvoRemote.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AvoRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1E8D5FE2918E207BE62C3210 /* Tools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tools.swift; sourceTree = "<group>"; };
+		236EC451ACD0C3FAD6A5942E /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		40378DDABAA4AAD147FCD221 /* RemoteKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RemoteKit; path = RemoteKit; sourceTree = SOURCE_ROOT; };
+		41D135B469AB44F0C8E6AEB9 /* AvoRemoteTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AvoRemoteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E09629F40DAE9BB06330673 /* PhoneSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSound.swift; sourceTree = "<group>"; };
+		51A9B6C59468E477A10DDA13 /* AvoRemoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvoRemoteApp.swift; sourceTree = "<group>"; };
+		8F447BB44B5FEAF042E45912 /* Screen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screen.swift; sourceTree = "<group>"; };
+		90BA3B9BA1F6F412E553451F /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		A70A155D0F9A009FD22CD1B9 /* avo_kit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = avo_kit; path = ../vendor/avo_kit; sourceTree = SOURCE_ROOT; };
+		CA986F9B023E531A6CC95F34 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CD15ED4C79F6BA48DD4C84C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EB935FB68F2E51BED8FCA375 /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EF4F696A58D603124E6FE3F5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1CC53FD86F962AEBC6C70B5D /* RemoteKit in Frameworks */,
+				368F2F84722C2D614CBA302D /* AvoInput in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		13093F46646E2CC41D28BB51 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				4E09629F40DAE9BB06330673 /* PhoneSound.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		17A89CE5072182E611712999 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A70A155D0F9A009FD22CD1B9 /* avo_kit */,
+				40378DDABAA4AAD147FCD221 /* RemoteKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		498F02923390AE57197B3FCB /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				90BA3B9BA1F6F412E553451F /* Scanner.swift */,
+				8F447BB44B5FEAF042E45912 /* Screen.swift */,
+				1E8D5FE2918E207BE62C3210 /* Tools.swift */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		60D5E9E9AF0D3753D280FC13 /* AvoRemote */ = {
+			isa = PBXGroup;
+			children = (
+				CD15ED4C79F6BA48DD4C84C5 /* Info.plist */,
+				C1B5025DB912D458F815C048 /* App */,
+				498F02923390AE57197B3FCB /* Features */,
+				759F7C07B2650669C9955AD9 /* Resources */,
+				13093F46646E2CC41D28BB51 /* Shared */,
+			);
+			path = AvoRemote;
+			sourceTree = "<group>";
+		};
+		759F7C07B2650669C9955AD9 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CA986F9B023E531A6CC95F34 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		9E6F1B810EEF6420EAC82851 /* AvoRemoteTests */ = {
+			isa = PBXGroup;
+			children = (
+				EB935FB68F2E51BED8FCA375 /* SessionTests.swift */,
+			);
+			path = AvoRemoteTests;
+			sourceTree = "<group>";
+		};
+		C1B5025DB912D458F815C048 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				51A9B6C59468E477A10DDA13 /* AvoRemoteApp.swift */,
+				236EC451ACD0C3FAD6A5942E /* Session.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EB1C3F8AB53018E87643143F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1CC21BF71583E35C69E569AA /* AvoRemote.app */,
+				41D135B469AB44F0C8E6AEB9 /* AvoRemoteTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F9FD80FCD3995F2B5C1B34DF = {
+			isa = PBXGroup;
+			children = (
+				60D5E9E9AF0D3753D280FC13 /* AvoRemote */,
+				9E6F1B810EEF6420EAC82851 /* AvoRemoteTests */,
+				17A89CE5072182E611712999 /* Packages */,
+				EB1C3F8AB53018E87643143F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		237020E6B08B796136DDEEB2 /* AvoRemoteTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F5926C16E3BF398C6B1B25A2 /* Build configuration list for PBXNativeTarget "AvoRemoteTests" */;
+			buildPhases = (
+				92D65832190F8C5C279AAA01 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CC8A479E972638190D5CC9C6 /* PBXTargetDependency */,
+			);
+			name = AvoRemoteTests;
+			packageProductDependencies = (
+			);
+			productName = AvoRemoteTests;
+			productReference = 41D135B469AB44F0C8E6AEB9 /* AvoRemoteTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		5409E0F92EC0CAE8DBD415DA /* AvoRemote */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F17D90E259B604F980C633BE /* Build configuration list for PBXNativeTarget "AvoRemote" */;
+			buildPhases = (
+				7FF233DDDBF80CC466C4B069 /* Sources */,
+				C5F022A0C50209643578B842 /* Resources */,
+				EF4F696A58D603124E6FE3F5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AvoRemote;
+			packageProductDependencies = (
+				4D387B2DC62CC400243D562C /* RemoteKit */,
+				05A729BF11E083185E41FD26 /* AvoInput */,
+			);
+			productName = AvoRemote;
+			productReference = 1CC21BF71583E35C69E569AA /* AvoRemote.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6A6C3B50B84EB56BE6878BCD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					237020E6B08B796136DDEEB2 = {
+						ProvisioningStyle = Automatic;
+					};
+					5409E0F92EC0CAE8DBD415DA = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 27E5F75B1F193AE593994701 /* Build configuration list for PBXProject "AvoRemote" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F9FD80FCD3995F2B5C1B34DF;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				07A3A31A857B0630AC48B4D2 /* XCLocalSwiftPackageReference "RemoteKit" */,
+				7EA58FC27244749F2285608D /* XCLocalSwiftPackageReference "../vendor/avo_kit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = EB1C3F8AB53018E87643143F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5409E0F92EC0CAE8DBD415DA /* AvoRemote */,
+				237020E6B08B796136DDEEB2 /* AvoRemoteTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C5F022A0C50209643578B842 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ADB7F81BD4E82DD84BC48E3A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7FF233DDDBF80CC466C4B069 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				26D242691D2793935453E678 /* AvoRemoteApp.swift in Sources */,
+				CD670FF0EB806CC2A6A2C64D /* PhoneSound.swift in Sources */,
+				9D82F5234DE80BBC7F158355 /* Scanner.swift in Sources */,
+				71E1E8612383513918BDA946 /* Screen.swift in Sources */,
+				91D1182F0EB9C9E7C609B53D /* Session.swift in Sources */,
+				07371E7E53B5EBCA2850A759 /* Tools.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		92D65832190F8C5C279AAA01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A497D6FE467CFAA80FB0B278 /* SessionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CC8A479E972638190D5CC9C6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5409E0F92EC0CAE8DBD415DA /* AvoRemote */;
+			targetProxy = 64A7813897E960392315E94F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		04AD3AA147B1A98A7DC81F3F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = AvoRemote/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lachie2335.AvoRemote;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		0C77E6AA0B69FED14ED9AEFF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lachie2335.AvoRemoteTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AvoRemote.app/AvoRemote";
+			};
+			name = Debug;
+		};
+		181C8AC4502D8B8AD0E428F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		62EA259DD7178CEBFD2BE28F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lachie2335.AvoRemoteTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AvoRemote.app/AvoRemote";
+			};
+			name = Release;
+		};
+		6AD1ABAA1BD64A8CA48F5C29 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		871732419BDD222F2D57BB6A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = AvoRemote/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lachie2335.AvoRemote;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		27E5F75B1F193AE593994701 /* Build configuration list for PBXProject "AvoRemote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6AD1ABAA1BD64A8CA48F5C29 /* Debug */,
+				181C8AC4502D8B8AD0E428F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F17D90E259B604F980C633BE /* Build configuration list for PBXNativeTarget "AvoRemote" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				871732419BDD222F2D57BB6A /* Debug */,
+				04AD3AA147B1A98A7DC81F3F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F5926C16E3BF398C6B1B25A2 /* Build configuration list for PBXNativeTarget "AvoRemoteTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C77E6AA0B69FED14ED9AEFF /* Debug */,
+				62EA259DD7178CEBFD2BE28F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		07A3A31A857B0630AC48B4D2 /* XCLocalSwiftPackageReference "RemoteKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = RemoteKit;
+		};
+		7EA58FC27244749F2285608D /* XCLocalSwiftPackageReference "../vendor/avo_kit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../vendor/avo_kit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		05A729BF11E083185E41FD26 /* AvoInput */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AvoInput;
+		};
+		4D387B2DC62CC400243D562C /* RemoteKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RemoteKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 6A6C3B50B84EB56BE6878BCD /* Project object */;
+}

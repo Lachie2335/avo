@@ -208,6 +208,7 @@ import IOSurface
 
     // MARK: Displays
     /// Control Panel or the named app's shim. The phone remains daemon-owned.
+    func showRemoteSettings(reply: @escaping @Sendable (NSError?) -> Void)
     func launchOnPhone(_ package: String, notificationKey: String, reply: @escaping @Sendable (NSError?) -> Void)
     /// App Shims only. `request`: JSON `OpenDisplayRequest`. Reply: JSON `OpenDisplayReply`.
     func openDisplay(_ request: Data, reply: @escaping @Sendable (Data?, NSError?) -> Void)

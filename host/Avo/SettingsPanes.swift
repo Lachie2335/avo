@@ -474,6 +474,7 @@ struct SystemPane: View {
                 .shown(sections.contains(.startup))
             Section("Android windows") {
                 Toggle("Phone Mode", isOn: Binding(get: { config.phoneMode }, set: { on in model.update { $0.phoneMode = on } }))
+                Button("Remote Access…") { model.showRemoteSettings() }
                 RestartNote(text: "Show the Android home screen and all apps in one window. Turn off for separate app windows. Applies next time Android starts.")
             }
             .shown(sections.contains(.startup))

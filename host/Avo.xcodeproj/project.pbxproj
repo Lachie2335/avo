@@ -26,6 +26,7 @@
 		2A3400FA7C68469C52F7502C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7ADF0EF092F403AF5496C807 /* Localizable.xcstrings */; };
 		2AED51731E0D9A583415A9D3 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7041D0AA8B7A00CB09C30AC6 /* main.swift */; };
 		2D0118CDA788A93F069BA56F /* AppPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5963B852A5A1A6EEC52158 /* AppPage.swift */; };
+		2D4B53BBB0A4A2D65D609333 /* RemoteSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01541A792DD90ACA5DEF0422 /* RemoteSettings.swift */; };
 		2DA5ACC2CC1FF5A0420A42C0 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5DC33FB72869E092F27052D3 /* Localizable.xcstrings */; };
 		2DEF97B8BD52DDBD134E34EE /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7330B0D5D68A947C812DFB /* AppUpdater.swift */; };
 		2E063FFE47A966F37777D8A2 /* MacIntegrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD6BB66680DDF324313F398 /* MacIntegrations.swift */; };
@@ -233,6 +234,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		01541A792DD90ACA5DEF0422 /* RemoteSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSettings.swift; sourceTree = "<group>"; };
 		01DE9A3E8C4D5762AC330531 /* profiles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = profiles; path = ../profiles; sourceTree = SOURCE_ROOT; };
 		0618B7045A2A842D4AD57B6E /* MenuBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarController.swift; sourceTree = "<group>"; };
 		08BF662568EB77466F4A1FEA /* MacSystemState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSystemState.swift; sourceTree = "<group>"; };
@@ -570,6 +572,7 @@
 				DCA411BF620B4A6CD56B68BF /* main.swift */,
 				0618B7045A2A842D4AD57B6E /* MenuBarController.swift */,
 				B23A91A4EF315301DFC1D637 /* MenuBarPanel.swift */,
+				01541A792DD90ACA5DEF0422 /* RemoteSettings.swift */,
 			);
 			path = AvoDaemon;
 			sourceTree = "<group>";
@@ -1014,6 +1017,7 @@
 				58C8B111F8EB6806128D23F4 /* MacSystemState.swift in Sources */,
 				D274969A8BFA690ADC2E7160 /* MenuBarController.swift in Sources */,
 				B92DD580800E68A7C3F6715C /* MenuBarPanel.swift in Sources */,
+				2D4B53BBB0A4A2D65D609333 /* RemoteSettings.swift in Sources */,
 				0A9337658A7DD39148033B8D /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
