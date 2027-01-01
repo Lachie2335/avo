@@ -136,6 +136,25 @@ split bundles are looked up across density splits.
   Avo takes the commands only while something plays in Android, so with
   nothing playing the media keys stay with the Mac's apps.
 
+## Phone Mode
+
+Settings › General saves `VMConfig.phoneMode` (off for existing and new
+configurations). A change requires a restart. `VMStatus.phoneMode` records
+the choice for the running VM, so pending changes do not reroute launches.
+
+The daemon hosts one AppKit `PhoneWindow` in AvoWindowHost. It consumes
+display 0's IOSurfaces with the same MetalRenderer and DisplayView used
+for app windows. Input and visibility changes go back in order. Only the
+in-process window can send input to display 0. The Control Panel and the
+app's own shim can request a launch there over XPC. The shim then quits
+without owning a display or stopping the task. Mac widget panels wait
+until the next boot in separate-window mode.
+
+A closed phone window keeps its renderer and stops frame copies. Starting
+Android again, pressing the phone button, or launching an app shows the
+same window. Stopping Android releases it. A visible or minimized phone
+counts as one open window for idle pause, a closed phone as zero.
+
 ## Windows (spec §2, "Native")
 
 Each shim window asks the daemon for a display sized from the window's
@@ -521,7 +540,7 @@ Android's screen (`GraphicsSettings.mode`, Screen size: Window, Fixed or Phone) 
   renderer the editor says when Android renders more than 3.2 million
   pixels, since the CPU draws each of them.
 
-Android's own screen (display 0), which no window shows, is sized at boot
+Android's own screen (display 0), visible in Phone Mode, is sized at boot
 by the same math (`VMConfig.androidScreen`, the engine's `--display` and
 `--density`): with "Emulate this phone's hardware" it is the phone's screen
 at its dpi, else what a new app window gets from the Apps profile on the
@@ -1296,7 +1315,7 @@ through HostAgent (`GuestFingerprints` has the commands and their parsing):
   - What asks for a finger is the scheduler's current operation:
     `FingerprintAuthenticationClient` with the requesting package
     (`com.android.systemui` for the lock screen), or Settings enrolling.
-  - An app's BiometricPrompt shows on display 0, which no window shows, so the
+  - An app's BiometricPrompt shows on display 0, hidden in separate-window mode, so the
     daemon polls every 2 s while Avo has fingers, and the window's fingerprint
     button turns blue. Cancel Fingerprint Request sends Back to display 0.
 - **Following Android:** at every start and refresh, Avo's fingers are merged

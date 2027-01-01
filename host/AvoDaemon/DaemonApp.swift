@@ -201,10 +201,31 @@ final class DaemonAppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 for await renderer in vmm.renderer { await core.vm.setRenderer(renderer) }
             }
-            // Frames go to the App Shim that owns the display, in order.
+            // Only the daemon receives display 0. As with widgets, the Mac
+            // window outlives the Control Panel. Serialize input and visibility.
+            let phone = PhoneWindow()
+            Task {
+                for await request in await core.phoneWindowRequests {
+                    if request { phone.show() } else { phone.stop() }
+                }
+            }
+            Task {
+                for await config in await core.configChanges() { phone.setCap(config.fpsLimit) }
+            }
+            Task {
+                for await event in phone.events {
+                    switch event {
+                    case .input(let data): await core.sendPhoneInput(data)
+                    case let .visibility(open, visible): await core.phoneWindowChanged(open: open, visible: visible)
+                    }
+                }
+            }
+            // Frames go to the window that owns the display, in order.
             Task {
                 for await delivery in vmm.frames {
                     switch delivery {
+                    case let .surfaces(0, surfaces): phone.setSurfaces(surfaces)
+                    case let .present(0, index, sequence): phone.present(index: index, sequence: sequence)
                     case let .surfaces(id, surfaces): await core.engineSetSurfaces(id, surfaces: SurfaceList(surfaces))
                     case let .present(id, index, sequence): await core.enginePresent(id, surfaceIndex: index, sequence: sequence)
                     case .firstFrame: break

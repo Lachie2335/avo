@@ -52,7 +52,10 @@ struct LibraryWidgets: View {
     }
 
     @ViewBuilder private var available: some View {
-        if model.status.state == .suspended || model.status.state == .suspending {
+        if model.status.phoneMode == true {
+            LibraryEmpty(symbol: "iphone", title: "Phone Mode",
+                         detail: "Add widgets on the Android home screen. Mac widgets return when you turn off Phone Mode and restart Android.")
+        } else if model.status.state == .suspended || model.status.state == .suspending {
             LibraryEmpty(symbol: "rectangle.3.group", title: "Android is paused",
                          detail: "Resume Android to see the widgets its apps offer. Widgets you added come back when it runs.")
         } else if model.status.state == .starting {

@@ -468,6 +468,10 @@ public final class DaemonClient: @unchecked Sendable {
         return try AvoXPC.decode([String?].self, from: data)
     }
 
+    public func launchOnPhone(_ package: String, notificationKey: String = "") async throws {
+        try await voidCall { $0.launchOnPhone(package, notificationKey: notificationKey, reply: $1) }
+    }
+
     public func openDisplay(_ request: OpenDisplayRequest) async throws -> UInt32 {
         let payload = AvoXPC.encode(request)
         let data: Data = try await call { proxy, done in

@@ -57,6 +57,8 @@ public struct VMConfig: Codable, Equatable, Sendable {
     /// Pause When Idle: Android pauses after this many minutes with no app
     /// window open and nothing under way (0: never; `autoPauseChoices`).
     public var autoPauseMinutes: Int
+    /// Present Android's primary display instead of allocating one per app.
+    public var phoneMode = false
 
     // Storage
     /// The size of Android's storage in GB as Android's Settings shows it
@@ -296,7 +298,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case memoryMiB, cpuCount, balloonWhenIdle, autoPauseMinutes, dataDiskGiB, imageLocation, shareFolder, sharedFolderPath
+        case memoryMiB, cpuCount, balloonWhenIdle, autoPauseMinutes, phoneMode, dataDiskGiB, imageLocation, shareFolder, sharedFolderPath
         case renderer, rendererMode, glesVersion, fpsLimit
         case appGraphics, gameGraphics, phoneGraphics, graphicsOverrides, performanceHUD
         case defaultWindowSize, appBarStyle, rooted, deviceProfileID, emulateHardware, gms, adbEnabled, adbPort, shareLocation, dockBadges
@@ -324,6 +326,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
         memoryMiB = try value(.memoryMiB, defaults.memoryMiB)
         cpuCount = try value(.cpuCount, defaults.cpuCount)
         balloonWhenIdle = try value(.balloonWhenIdle, defaults.balloonWhenIdle)
+        phoneMode = try value(.phoneMode, defaults.phoneMode)
         // A time this Avo does not offer becomes the nearest one it does (never stays never).
         let pauseMinutes = try value(.autoPauseMinutes, defaults.autoPauseMinutes)
         autoPauseMinutes = pauseMinutes <= 0 ? 0
@@ -533,6 +536,7 @@ extension VMConfig {
         check(\.balloonWhenIdle, "balloonWhenIdle", .restartRequired)
         // The daemon's own timer: from now on.
         check(\.autoPauseMinutes, "autoPauseMinutes", .immediate)
+        check(\.phoneMode, "phoneMode", .restartRequired)
         // Storage: resizing or moving the disk needs a restart.
         check(\.dataDiskGiB, "dataDiskGiB", .restartRequired)
         check(\.imageLocation, "imageLocation", .restartRequired)

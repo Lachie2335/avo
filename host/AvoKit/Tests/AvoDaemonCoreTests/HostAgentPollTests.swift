@@ -1,5 +1,6 @@
 import AvoADB
 import AvoIO
+import AvoKit
 import AvoProtocol
 import AvoTestSupport
 import Foundation
@@ -18,7 +19,8 @@ private final class ScriptedAndroid: Sendable {
     let thirdParty = Mutex("package:/data/app/~~a/dev.example-1/base.apk=dev.example versionCode:1")
     let notifications = Mutex<[(key: String, dump: String)]>([])
     let log = Mutex(Log())
-    static let stacks = """
+    let stacks = Mutex(ScriptedAndroid.defaultStacks)
+    static let defaultStacks = """
         RootTask id=1 bounds=[0,0][720,1280] displayId=0 userId=0
           taskId=7: com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher bounds=[0,0][720,1280] userId=0 visible=true topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
         RootTask id=20 bounds=[0,0][704,924] displayId=3 userId=0
@@ -68,7 +70,7 @@ private final class ScriptedAndroid: Sendable {
         if command.hasPrefix("cmd package list packages -s") {
             return ("package:/system/priv-app/Settings/Settings.apk=com.android.settings versionCode:36\n", 0)
         }
-        if command.hasPrefix("cmd activity stack list") || command.hasPrefix("am stack list") { return (Self.stacks + "\n", 0) }
+        if command.hasPrefix("cmd activity stack list") || command.hasPrefix("am stack list") { return (stacks.withLock { $0 } + "\n", 0) }
         if command.hasPrefix("cmd notification list") {
             return (notifications.withLock { $0.map(\.key) }.joined(separator: "\n") + "\n", 0)
         }
@@ -144,9 +146,9 @@ private final class FakeEngineSocket: @unchecked Sendable {
 /// HostAgent's watches against a scripted adbd: what they ask Android
 /// every 2 s (the look) and every 3 s (the package poll).
 @Suite(.serialized, .timeLimit(.minutes(1))) struct HostAgentPollTests {
-    private func readyAgent(_ android: ScriptedAndroid, engine: String = "/nonexistent/avo-control.sock") async throws -> HostAgent {
+    private func readyAgent(_ android: ScriptedAndroid, engine: String = "/nonexistent/avo-control.sock", phone: DisplayRequest? = nil) async throws -> HostAgent {
         let key = try ADBKey.generate()
-        let agent = HostAgent(engine: EngineControl(socketPath: engine), frames: FrameBridge { _ in }, adbKey: key) { _ in
+        let agent = HostAgent(engine: EngineControl(socketPath: engine), frames: FrameBridge { _ in }, adbKey: key, phone: phone) { _ in
             let (host, guest) = try UnixSocket.pair()
             let adbd = FakeADBD(fileDescriptor: guest, publicKey: key.publicKey!, maxPayload: 256 * 1024)
             Task {
@@ -255,6 +257,24 @@ private final class FakeEngineSocket: @unchecked Sendable {
         // An update under the same key reaches the Mac once it is read again.
         android.notifications.withLock { $0[0] = ScriptedAndroid.notification("dev.example", id: 1, title: "First again", when: 1_792_264_999_999) }
         #expect(await eventually(timeout: HostAgent.notificationReread + .seconds(5)) { posted().contains("First again") })
+        await agent.shutdown()
+    }
+
+    @Test func phoneLaunchStaysOnThePrimaryDisplay() async throws {
+        let android = ScriptedAndroid()
+        android.stacks.withLock { $0 = $0.replacingOccurrences(of: "displayId=3", with: "displayId=0") }
+        // No engine control socket: a hot-plug would fail this launch.
+        let agent = try await readyAgent(android, phone: DisplayRequest(width: 1080, height: 2400, dpi: 420))
+        let (control, received) = try control(agent)
+        var launch = Avo_V1_Launch()
+        launch.package = "dev.example"
+        launch.displayID = 0
+        try await control.write(ControlFraming.encode(Avo_V1_Envelope(.launch(launch), requestID: 1)))
+        #expect(await eventually { android.commands().contains(HostAgent.startCommand("dev.example/dev.example.Main", display: 0)) })
+        let start = ContinuousClock.now
+        #expect(await eventually { android.looks(since: start) >= 2 })
+        #expect(!received.contains { if case .taskStarted? = $0 { true } else { false } })
+        #expect(!android.commands().contains { $0.hasPrefix("am display move-stack") || $0.hasPrefix("wm density") })
         await agent.shutdown()
     }
 

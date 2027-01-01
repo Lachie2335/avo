@@ -67,7 +67,9 @@ public final class WidgetPanels {
             self.widgets = widgets
             reconcile()
         case .vmStatus(let status):
+            let changedMode = self.status.phoneMode != status.phoneMode
             self.status = status
+            if changedMode { reconcile() }
             for panel in panels.values { panel.androidChanged() }
         case .displayReady(let id):
             panels.values.first { $0.displayID == id }?.displayReady()
@@ -83,6 +85,11 @@ public final class WidgetPanels {
     /// A panel for every widget, none for removed ones.
     private func reconcile() {
         guard let backend else { return }
+        if status.phoneMode == true {
+            for panel in panels.values { panel.close() }
+            panels.removeAll()
+            return
+        }
         for (id, panel) in panels where !widgets.contains(where: { $0.id == id }) {
             panel.forget()
             panel.close()

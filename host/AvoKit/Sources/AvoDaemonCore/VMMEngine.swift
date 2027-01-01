@@ -411,7 +411,8 @@ public final class VMMEngine: VMEngine, @unchecked Sendable {
         let control = EngineControl(socketPath: controlPath)
         let frameQueue = self.frameQueue
         let bridge = FrameBridge(sharedMemory: sharedMemory) { frameQueue.push($0) }
-        let agent = HostAgent(engine: control, frames: bridge, adbKey: adbKey) { port in
+        let agent = HostAgent(engine: control, frames: bridge, adbKey: adbKey,
+                              phone: launch.config.phoneMode ? launch.androidScreen : nil) { port in
             try VsockBridge.connect(socketPath: vsock, port: port)
         }
         let linkSink = self.linkSink

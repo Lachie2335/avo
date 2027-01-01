@@ -111,6 +111,11 @@ final class ShimAppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidati
                     isGame = snapshot.games?.contains(package) == true
                     orientation = snapshot.gameOrientations?[package]
                 }
+                if androidStatus.phoneMode ?? config.phoneMode {
+                    try await client.launchOnPhone(package, notificationKey: pendingNotificationKey ?? "")
+                    NSApp.terminate(nil)
+                    return
+                }
                 ShimFingerprints.shared.connect(client)
                 LocationModel.shared.connect(client)
                 connected = true

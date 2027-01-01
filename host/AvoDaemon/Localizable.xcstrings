@@ -818,6 +818,22 @@
         }
       }
     },
+    "Show Android phone" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan ponsel Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Android 手机"
+          }
+        }
+      }
+    },
     "Software" : {
       "localizations" : {
         "id" : {

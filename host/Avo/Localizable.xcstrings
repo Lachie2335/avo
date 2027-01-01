@@ -1828,6 +1828,22 @@
         }
       }
     },
+    "Add widgets on the Android home screen. Mac widgets return when you turn off Phone Mode and restart Android." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tambahkan widget di layar utama Android. Widget di Mac muncul kembali setelah Anda mematikan Mode Ponsel dan memulai ulang Android."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在 Android 主屏幕上添加小组件。关闭手机模式并重启 Android 后，Mac 上的小组件将重新显示。"
+          }
+        }
+      }
+    },
     "Adding %@…" : {
       "localizations" : {
         "id" : {
@@ -3788,6 +3804,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android 启动后要一次其 PIN、图案或密码；之后指纹就可以工作了。"
+          }
+        }
+      }
+    },
+    "Android windows" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jendela Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 窗口"
           }
         }
       }
@@ -13334,6 +13366,22 @@
         }
       }
     },
+    "Phone Mode" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode Ponsel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机模式"
+          }
+        }
+      }
+    },
     "Phone status" : {
       "localizations" : {
         "id" : {
@@ -14749,6 +14797,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行中"
+          }
+        }
+      }
+    },
+    "Show Android phone" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan ponsel Android"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Android 手机"
+          }
+        }
+      }
+    },
+    "Show the Android home screen and all apps in one window. Turn off for separate app windows. Applies next time Android starts." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan layar utama Android dan semua aplikasi dalam satu jendela. Matikan untuk membuka tiap aplikasi di jendela terpisah. Berlaku saat Android dimulai lagi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在同一个窗口中显示 Android 主屏幕和所有应用。关闭后，每个应用使用独立窗口。下次启动 Android 时生效。"
           }
         }
       }

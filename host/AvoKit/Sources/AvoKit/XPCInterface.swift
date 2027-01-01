@@ -206,8 +206,10 @@ import IOSurface
     /// for a text not translated yet.
     func knownTranslations(_ request: Data, reply: @escaping @Sendable (Data?, NSError?) -> Void)
 
-    // MARK: Displays (App Shims)
-    /// `request`: JSON `OpenDisplayRequest`. Reply: JSON `OpenDisplayReply`.
+    // MARK: Displays
+    /// Control Panel or the named app's shim. The phone remains daemon-owned.
+    func launchOnPhone(_ package: String, notificationKey: String, reply: @escaping @Sendable (NSError?) -> Void)
+    /// App Shims only. `request`: JSON `OpenDisplayRequest`. Reply: JSON `OpenDisplayReply`.
     func openDisplay(_ request: Data, reply: @escaping @Sendable (Data?, NSError?) -> Void)
     /// Replies once Android has the newest size and density and the app is
     /// back on the display (a size change re-plugs it).

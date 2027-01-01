@@ -538,6 +538,10 @@ final class ClientConnection: NSObject, AvoDaemonXPC, @unchecked Sendable {
 
     // MARK: Displays
 
+    func launchOnPhone(_ package: String, notificationKey: String, reply: @escaping @Sendable (NSError?) -> Void) {
+        run(reply) { [self] in try await core.launchOnPhone(package, notificationKey: notificationKey, client: id) }
+    }
+
     func openDisplay(_ request: Data, reply: @escaping @Sendable (Data?, NSError?) -> Void) {
         run(reply) { [self] in
             let open = try AvoXPC.decode(OpenDisplayRequest.self, from: request)

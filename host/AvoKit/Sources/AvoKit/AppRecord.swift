@@ -111,6 +111,8 @@ public struct VMStatus: Codable, Equatable, Sendable {
     public var protocolVersion: UInt32?
     public var bootedAt: Date?
     public var openDisplays: Int
+    /// The mode of this boot, even when a different choice awaits a restart.
+    public var phoneMode: Bool?
     /// GPU or software rendering, and why (nil from a daemon before GPU
     /// support, or the crosvm engine).
     public var renderer: RendererStatus?

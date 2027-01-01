@@ -50,6 +50,7 @@ actor HostAgent: DisplayResizing {
 
     private let engine: EngineControl
     private let frames: FrameBridge
+    private let phoneMode: Bool
     private let adbKey: ADBKey
     private let connectGuest: @Sendable (UInt32) async throws -> any ByteStream
     private let logger = Logger(subsystem: AvoIdentifiers.logSubsystem, category: "HostAgent")
@@ -145,7 +146,7 @@ actor HostAgent: DisplayResizing {
     /// What each widget panel's display shows on top (`reportWidgetTops`).
     private var widgetTops: [UInt32: String] = [:]
     private var watching: Task<Void, Never>?
-    /// Tasks seen in front on display 0 (Android's own screen, never shown).
+    /// Tasks seen on display 0 when running with separate app windows.
     private var frontOnDefault: Set<Int> = []
     private var defaultWatch: Task<Void, Never>?
     /// The clipboard bridge (guest/clipboard, run with app_process).
@@ -204,12 +205,21 @@ actor HostAgent: DisplayResizing {
     private var answerWatch: Task<Void, Never>?
     private var responsivenessSink: (@Sendable (Date?) -> Void)?
 
-    init(engine: EngineControl, frames: FrameBridge, adbKey: ADBKey,
+    init(engine: EngineControl, frames: FrameBridge, adbKey: ADBKey, phone: DisplayRequest? = nil,
          connectGuest: @escaping @Sendable (UInt32) async throws -> any ByteStream) {
         self.engine = engine
         self.frames = frames
         self.adbKey = adbKey
         self.connectGuest = connectGuest
+        phoneMode = phone != nil
+        if let phone {
+            // Scanout zero and its touchscreen already exist. No hot-plug,
+            // density override, task watch or per-app lifetime on this display.
+            displays[0] = Display(id: 0, scanout: 0, package: "", androidID: 0, width: phone.width, height: phone.height,
+                                  dpi: phone.dpi, inputWidth: phone.width, inputHeight: phone.height)
+            focusedDisplay = 0
+            frames.assign(scanout: 0, to: 0)
+        }
     }
 
     // MARK: Readiness
@@ -1383,6 +1393,18 @@ actor HostAgent: DisplayResizing {
         // The lock screen covers every display until Android is unlocked
         // (the window shows its own lock meanwhile).
         if screenLock != nil { throw AvoError.androidLocked }
+        if phoneMode {
+            guard launch.displayID == 0, AndroidPackageName.isValid(launch.package) else {
+                throw AvoError.displayUnavailable("Invalid phone launch")
+            }
+            let component = try await launcherComponent(launch.package)
+            let output = try await shell(Self.startCommand(component, display: 0))
+            if output.contains("Error") || output.contains("Exception") {
+                throw AvoError.displayUnavailable(output.trimmed)
+            }
+            if autoCancelNotifications.contains(launch.notificationKey) { dismissNotification(launch.notificationKey) }
+            return
+        }
         // Claimed right after the last look, with no await between: requests
         // run concurrently. A closed window's scanout waits until Android has
         // let it go (`release`), so when only those are left, so does this.
@@ -1453,7 +1475,7 @@ actor HostAgent: DisplayResizing {
     }
 
     private func resize(_ resize: Avo_V1_Resize) async throws {
-        guard var display = displays[resize.displayID] else { throw AvoError.displayUnavailable("unknown display") }
+        guard !phoneMode, var display = displays[resize.displayID] else { throw AvoError.displayUnavailable("unknown display") }
         display.width = max(64, resize.width / 8 * 8)
         display.height = max(64, resize.height)
         display.inputWidth = resize.width
@@ -2101,7 +2123,7 @@ actor HostAgent: DisplayResizing {
     /// task just ended (`moveIntoEndedWindow`).
     /// `output`: `am stack list` (`lookAround`).
     private func checkDefaultDisplay(_ output: String) async {
-        guard isReady else { return }
+        guard !phoneMode, isReady else { return }
         // Android starts a new task on the display it last used: an app opened
         // by adb or by another app can land in some app's window. It goes back
         // to Android's own screen and gets a window of its own. System
@@ -2318,6 +2340,7 @@ actor HostAgent: DisplayResizing {
     }
 
     private func close(_ id: UInt32) async {
+        guard !phoneMode else { return }
         // A resize waiting for the launch or the loop has nothing left to wait for.
         defer { finishResize(id) }
         guard let display = displays.removeValue(forKey: id) else { return }
@@ -3088,6 +3111,11 @@ actor HostAgent: DisplayResizing {
     private func press(_ event: KeyEvent) async {
         // Back on an app's first screen closes it: notice that quickly.
         if event.keyCode == AndroidKeys.back, event.action == .up { checkTasksSoon() }
+        // APP_SWITCH has no corresponding key on the virtio keyboard.
+        if phoneMode && event.keyCode == 187 {
+            if event.action == .down { _ = try? await shell("input -d 0 keyevent 187") }
+            return
+        }
         if let androidID = unfocusedTarget(event.displayID) {
             // `input` sends the press and release itself, modifiers first.
             guard event.action == .down else { return }

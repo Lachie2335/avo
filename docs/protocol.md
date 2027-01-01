@@ -62,6 +62,16 @@ Events (`AppInstalled`, `Notification`, `NowPlaying`, …) always have `request_
 | `ShareFiles`, `OpenNotification`, `DismissNotification`, `SetClipboard` | `Reply` |
 | `PerformNotificationAction`, `MediaCommand` | `Reply` |
 
+### Opening an app in Phone Mode (avo-vmm)
+
+The Control Panel or the package's own shim calls `launchOnPhone` over
+XPC. The daemon sends the existing `Launch` with `display_id = 0`, package
+and optional notification key. HostAgent starts the activity on the
+existing primary display and replies without a new `DisplayReady`.
+Only the daemon's phone window drives this display. Hiding it sends
+`SetDisplayVisibility`, never `Close` or `ForceStop`. The wire format and
+version are unchanged.
+
 ### Opening an app (one window per app)
 
 1. The user opens `~/Applications/Android Apps/Foo.app` (Dock, Launchpad,

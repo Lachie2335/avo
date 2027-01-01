@@ -127,6 +127,12 @@ public actor DaemonCore {
     private var clients: [ClientID: Client] = [:]
     private var displays: [UInt32: Display] = [:]
     private var nextDisplayID: UInt32 = 1
+    // Only the daemon's own phone window may display and drive scanout 0.
+    // No external client, including an app launched there, owns this ID.
+    private let phoneRequests = AsyncStream.makeStream(of: Bool.self, bufferingPolicy: .bufferingNewest(1))
+    public var phoneWindowRequests: AsyncStream<Bool> { phoneRequests.stream }
+    private var phoneOpen = false
+    private var phoneVisible = false
     /// Where the engine keeps what Android plays, for App Shims' screen recordings.
     private var audioTap: AudioTapLocation?
     private var lastClipboardFromGuest: String?
@@ -478,7 +484,7 @@ public actor DaemonCore {
 
     public func startVM(client: ClientID) async throws {
         try requireControlPanel(client)
-        try await ensureRunning()
+        try await startVMFromMenuBar()
     }
 
     public func stopVM(client: ClientID) async throws {
@@ -643,7 +649,9 @@ public actor DaemonCore {
 
     /// Start Android from the daemon's own menu bar item (same process, no XPC caller).
     public func startVMFromMenuBar() async throws {
+        let reopen = await vm.status.phoneMode == true
         try await ensureRunning()
+        if reopen, await vm.status.phoneMode == true { phoneRequests.continuation.yield(true) }
     }
 
     /// The menu bar's Restart Android, as the Control Panel's (`restartVM`):
@@ -892,12 +900,14 @@ public actor DaemonCore {
         case .running:
             guard !resumed else {
                 await androidResumed()
+                if status.phoneMode == true { await applyPhoneVisibility() }
                 break
             }
             // Ready: its reboots from now on count anew.
             reboots.ready()
             switch startSync.work(for: status) {
             case .start:
+                if status.phoneMode == true { phoneRequests.continuation.yield(true) }
                 startWork?.cancel()
                 startWork = Task { await catchUpWithStart() }
             case .apps:
@@ -909,10 +919,15 @@ public actor DaemonCore {
                 break
             }
         case .starting, .stopping:
+            // Scanout 0 can already be sending its first frames during startup.
+            if status.state == .stopping { phoneRequests.continuation.yield(false) }
             startSync = StartSync()
             startWork?.cancel()
             startWork = nil
         case .stopped, .failed, .notInstalled:
+            phoneRequests.continuation.yield(false)
+            phoneOpen = false
+            phoneVisible = false
             startSync = StartSync()
             startWork?.cancel()
             startWork = nil
@@ -1838,11 +1853,55 @@ public actor DaemonCore {
 
     // MARK: Displays
 
+    /// An app launched from the Library, a shortcut, or a notification.
+    /// Android owns the task. Its shim never gets a display or an input channel.
+    public func launchOnPhone(_ package: String, notificationKey: String, client: ClientID) async throws {
+        guard clients[client]?.role == .shim(package: package) || clients[client]?.role == .controlPanel,
+              AndroidPackageName.isValid(package), await registry.record(package) != nil else {
+            throw AvoError.unauthorizedCaller
+        }
+        try await ensureRunning()
+        guard await vm.status.phoneMode == true else { throw AvoError.displayUnavailable("Phone Mode is off") }
+        phoneRequests.continuation.yield(true)
+        try await refuseWhileLocked()
+        var launch = Avo_V1_Launch()
+        launch.package = package
+        launch.displayID = 0
+        launch.notificationKey = notificationKey
+        try await vm.controlSession().request(.launch(launch))
+    }
+
+    /// Closing the phone hides its scanout. It stays connected for the whole boot.
+    public func phoneWindowChanged(open: Bool, visible: Bool) async {
+        let status = await vm.status
+        guard status.phoneMode == true else { return }
+        guard phoneOpen != open || phoneVisible != visible else { return }
+        phoneVisible = visible
+        if phoneOpen != open {
+            phoneOpen = open
+            await vm.setOpenDisplays(open ? 1 : 0)
+        }
+        if status.state == .running { await applyPhoneVisibility() }
+    }
+
+    private func applyPhoneVisibility() async {
+        var request = Avo_V1_SetDisplayVisibility()
+        request.displayID = 0
+        request.visible = phoneVisible
+        _ = try? await vm.controlSession().request(.setDisplayVisibility(request))
+    }
+
+    public func sendPhoneInput(_ record: Data) async {
+        guard phoneOpen, await vm.status.phoneMode == true else { return }
+        await forwardInput(record, owned: [0])
+    }
+
     public func openDisplay(_ request: OpenDisplayRequest, client: ClientID) async throws -> UInt32 {
         guard case .shim(let package)? = clients[client]?.role, package == request.package else {
             throw AvoError.unauthorizedCaller
         }
         try await ensureRunning()
+        guard await vm.status.phoneMode != true else { throw AvoError.displayUnavailable("Use the phone window") }
         // Android's lock screen covers every display until it is unlocked:
         // the window shows its own lock instead and asks again after.
         try await refuseWhileLocked()
@@ -1976,6 +2035,10 @@ public actor DaemonCore {
     public func sendInput(_ record: Data, client: ClientID) async {
         let owned = Set(displays.values.filter { $0.owner == client }.map(\.id))
         guard !owned.isEmpty else { return }
+        await forwardInput(record, owned: owned)
+    }
+
+    private func forwardInput(_ record: Data, owned: Set<UInt32>) async {
         // A paste uses what was just copied on the Mac, not what the clipboard
         // sync last saw.
         if clipboardShared, Self.isPaste(record), let text = deps.clipboard.takeChange() {
@@ -2589,7 +2652,7 @@ extension DaemonCore {
         if engine?.playing == true { busy.insert(.sound) }
         if engine?.recording == true { busy.insert(.recording) }
         let panels = clients.values.filter { $0.role == .controlPanel }.count
-        return (displays.count + panels, busy, engine)
+        return (displays.count + panels + (phoneOpen ? 1 : 0), busy, engine)
     }
 
     /// The menu bar's panel: what runs, what was used last, and the engine.

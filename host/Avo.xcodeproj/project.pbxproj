@@ -133,6 +133,7 @@
 		FBAA61DF267ED3B773BEB75B /* GraphicsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB753E2158DC17A4E034C9B1 /* GraphicsMenu.swift */; };
 		FCE84B743F1B4CCB9BED05E5 /* LibrarySidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2BC11CE910091D745949D83 /* LibrarySidebar.swift */; };
 		FD59002EC07344DEA7B5FDAA /* ReportProblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F7E2A3C00C21BDBF58BE20 /* ReportProblem.swift */; };
+		FF98F518A7CC023C8CEC0755 /* PhoneWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2428E0ACF3CBF097C295EA5 /* PhoneWindow.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -334,6 +335,7 @@
 		DE7330B0D5D68A947C812DFB /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		E178860C79BAA4B07F19A2DA /* AndroidVersionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AndroidVersionViews.swift; sourceTree = "<group>"; };
 		E1C757D8A5FB2A2B753C155E /* GoogleAppsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAppsViews.swift; sourceTree = "<group>"; };
+		E2428E0ACF3CBF097C295EA5 /* PhoneWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWindow.swift; sourceTree = "<group>"; };
 		E37F0548829F26D1E6A7E140 /* IconPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconPalette.swift; sourceTree = "<group>"; };
 		E5990156EBF343F953E52769 /* hubot-sans.woff2 */ = {isa = PBXFileReference; path = "hubot-sans.woff2"; sourceTree = "<group>"; };
 		E6B98E4EAC479449B37A4DA1 /* AndroidWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AndroidWindowController.swift; sourceTree = "<group>"; };
@@ -594,6 +596,7 @@
 				1446B2DFCC100C5136A48F6E /* NativeInputController.swift */,
 				A7A82BC5AF82C6AF51EDADD0 /* NoticeView.swift */,
 				A1E1A58860046B6497D22CFF /* PerformanceHUD.swift */,
+				E2428E0ACF3CBF097C295EA5 /* PhoneWindow.swift */,
 				D936C74814C5B26B85DE5863 /* PictureInPictureWindow.swift */,
 				B5636B87A263AF8AE0F99914 /* QuickSettings.swift */,
 				EF7F1029C48A58A05962B422 /* RecordingAudio.swift */,
@@ -927,6 +930,7 @@
 				7070E62D7DA908D2786A6D21 /* NativeInputController.swift in Sources */,
 				4E1B7A2BF976CE98DC42425B /* NoticeView.swift in Sources */,
 				AE288E50046ECB3DDFB45D8C /* PerformanceHUD.swift in Sources */,
+				FF98F518A7CC023C8CEC0755 /* PhoneWindow.swift in Sources */,
 				F691FF3BEFFD48314FC84EC7 /* PictureInPictureWindow.swift in Sources */,
 				BD00C9F8FDCD8991B5ED8E3C /* QuickSettings.swift in Sources */,
 				CD3C82E42A842708624C7225 /* RecordingAudio.swift in Sources */,

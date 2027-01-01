@@ -180,6 +180,10 @@ final class MenuBarController: NSObject, NSMenuDelegate, NSPopoverDelegate {
         }
         switch status.state {
         case .running:
+            if status.phoneMode == true {
+                menu.addItem(withTitle: String(localized: "Show Android phone"), action: #selector(startVM), keyEquivalent: "")
+                    .symbol("iphone").target = self
+            }
             if core.vm.canPause {
                 menu.addItem(withTitle: String(localized: "Pause Android"), action: #selector(pauseVM), keyEquivalent: "").symbol("pause.circle")
                     .target = self

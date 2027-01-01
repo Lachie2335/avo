@@ -4,7 +4,7 @@
 
 <h1 align="center">Avo</h1>
 
-<p align="center">Android apps and games on your Mac, each in its own window.<br>
+<p align="center">Android apps and games on your Mac, in separate windows or one phone window.<br>
 Free and open source, for Macs with Apple silicon.</p>
 
 <p align="center">
@@ -24,6 +24,35 @@ Free and open source, for Macs with Apple silicon.</p>
 </p>
 
 ---
+
+## Phone Mode in this fork
+
+In the build from this branch, turn on **Settings › General › Android windows ›
+Phone Mode**, then start or restart Android. The upstream release does not
+include this option. The same Android image, apps and user data work in both
+modes.
+
+- Android opens in one resizable Mac window. Use the title bar for Back,
+  Home and Recent apps. Drag up on the home screen to see all apps, or
+  down from the top edge for notifications and Quick Settings.
+- Open an app from the Library, a Mac shortcut, Android or ADB. It runs
+  on display 0. No external screen mirroring program is required.
+- Closing the window leaves Android running. Click the phone icon in the
+  Library or Avo's menu bar panel to show it again. Stop Android to shut down.
+- Resizing scales the picture. Change the Apps resolution in Graphics and
+  restart Android to change the screen itself. Device hardware emulation
+  uses the selected phone's screen instead.
+- Turn Phone Mode off and restart Android for individual app windows,
+  per-app key mapping and Mac widget panels.
+
+For a local build, follow [Building from source](#building-from-source).
+The locally signed app and the signed upstream release share a launch agent.
+Quit Avo from the menu bar before switching builds. If the previous agent is
+still loaded after quitting, unload it with
+`launchctl bootout gui/$(id -u)/com.avodroid.daemon.agent` before opening
+the other build. Never run two VMs on one data disk.
+
+## Separate app windows (default)
 
 Avo runs a small Android system in the background and shows every Android
 app as a regular Mac app: its own window and Dock icon, Launchpad and

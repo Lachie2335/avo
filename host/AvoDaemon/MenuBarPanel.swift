@@ -262,6 +262,12 @@ struct MenuBarPanel: View {
         HStack(spacing: 8) {
             switch state {
             case .running:
+                if model.status.phoneMode == true {
+                    Button { actions.start() } label: { Image(systemName: "iphone") }
+                        .buttonStyle(HazeIconButtonStyle())
+                        .help("Show Android phone")
+                        .accessibilityLabel(Text("Show Android phone"))
+                }
                 Button { actions.pause() } label: { Label("Pause", systemImage: "pause.fill") }
                     .buttonStyle(HazeButtonStyle(kind: .secondary, height: 32, fontSize: 12, horizontalPadding: 14))
                     .help("Pause Android: it keeps its place and uses no CPU until you open an app.")

@@ -952,6 +952,10 @@ final class ControlPanelModel {
     // MARK: Apps
 
     func open(_ app: AppRecord) {
+        if status.phoneMode ?? config?.phoneMode ?? false {
+            perform { try await $0.launchOnPhone(app.package) }
+            return
+        }
         guard let shim = shimToOpen(app) else { return }
         openShim(shim, of: app, configuration: NSWorkspace.OpenConfiguration())
     }

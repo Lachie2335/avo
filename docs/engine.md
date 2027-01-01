@@ -738,7 +738,14 @@ Kryo cores report their own parts (0x51/0x800, 0x801), as their phones do.
 **The host agent.** Cuttlefish has no Bridge Agent, so `HostAgent` in the
 daemon plays it over ADB (vsock 6520, root through `su` on userdebug):
 
-- a window is a scanout plugged at the window's size and Android's display
+- In Phone Mode, VMMEngine passes the boot display size to HostAgent.
+  FrameBridge routes the existing primary scanout to host display 0.
+  Its touchscreen already covers the primary display. Window resizing
+  scales the picture on the Mac and leaves the boot mode, density and
+  any Android size override alone. Launch requests use
+  `am start --display 0`. The task watch leaves Android's tasks in place
+  and closing the window never unplugs scanout 0.
+- In the default mode, a window is a scanout plugged at the window's size and Android's display
   rate this boot (above); a task already on
   Android's own screen moves there (`am display move-stack`), else the app
   starts there like a launcher would;
@@ -767,7 +774,7 @@ daemon plays it over ADB (vsock 6520, root through `su` on userdebug):
   stays unbound (no gamepad in Android) while no controller drives it;
 - so does the mouse's, until a window with the native keyboard and mouse
   captures the Mac's mouse (`EngineMouse`). Android would move its pointer
-  on the default display, which no window shows, so the Mac state helper
+  on the default display, hidden in this mode, so the Mac state helper
   first ties the mouse to the window's display (`input-display`, run as
   Android's system user: `IInputManager.addPortAssociation` from the
   device's EVIOCGPHYS, `virtio<n>/input0`, to the scanout, which is the

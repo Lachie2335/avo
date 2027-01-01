@@ -60,6 +60,13 @@ struct StatusPill: View {
     @ViewBuilder private var actions: some View {
         let state = model.status.state
         let connected = model.daemonState == .connected
+        if state == .running && model.status.phoneMode == true {
+            Button { model.startVM() } label: { Image(systemName: "iphone").font(.system(size: 16)) }
+                .buttonStyle(HazeIconButtonStyle())
+                .disabled(!connected)
+                .help("Show Android phone")
+                .accessibilityLabel(Text("Show Android phone"))
+        }
         // A boot can take minutes: it can be stopped too.
         if state == .running || state == .starting {
             Button { model.stopVM() } label: { Image(systemName: "stop.fill").font(.system(size: 14)) }
@@ -73,7 +80,7 @@ struct StatusPill: View {
                 .buttonStyle(HazeIconButtonStyle())
                 .disabled(state.isBusy || !connected || model.googleAppsChangingAndroid)
                 // Starting a paused Android resumes it.
-                .help(state == .suspended ? Text("Resume Android") : Text("Start Android in the background."))
+                .help(state == .suspended ? Text("Resume Android") : (model.config?.phoneMode == true ? Text("Start Android") : Text("Start Android in the background.")))
                 .accessibilityLabel(state == .suspended ? Text("Resume Android") : Text("Start Android"))
                 .transition(swap)
             // Paused: resumed by Play, or stopped from here.

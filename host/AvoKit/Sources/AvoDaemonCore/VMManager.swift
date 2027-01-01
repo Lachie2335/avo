@@ -227,8 +227,10 @@ public actor VMManager {
         await started()
 
         try Task.checkCancellation()
-        update(VMStatus(state: .running, androidVersion: Self.androidVersion(sdk: Int(hello.androidSdk)),
-                        protocolVersion: await session.negotiatedVersion, bootedAt: Date()))
+        var running = VMStatus(state: .running, androidVersion: Self.androidVersion(sdk: Int(hello.androidSdk)),
+                               protocolVersion: await session.negotiatedVersion, bootedAt: Date())
+        running.phoneMode = settings.config.phoneMode
+        update(running)
         logger.notice("Android ready: \(hello.softwareVersion, privacy: .public)")
     }
 

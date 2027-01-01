@@ -2477,6 +2477,22 @@
         }
       }
     },
+    "Home" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beranda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏幕"
+          }
+        }
+      }
+    },
     "How big Android’s screen is: the window’s size, one fixed resolution, or the size of the phone chosen in Avo’s Settings." : {
       "localizations" : {
         "id" : {
@@ -3848,6 +3864,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出 %@？"
+          }
+        }
+      }
+    },
+    "Recent apps" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi terbaru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近使用的应用"
           }
         }
       }
